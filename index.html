@@ -1,0 +1,1232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Neural Canvas — AI-Powered Solutions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800;900&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --cyan:#06B6D4;--navy:#0F172A;--slate:#1E293B;--border:#334155;
+  --text:#F8FAFC;--muted:#94A3B8;--dim:#64748B;--mid:#475569;
+  --cyan-bg:#E0F9FF;--gold:#F59E0B;--purple:#8B5CF6;--green:#10B981;
+  --red:#EF4444;
+}
+html{scroll-behavior:smooth;}
+body{min-height:100vh;background:#F8FAFC;font-family:'DM Sans',system-ui,sans-serif;color:var(--navy);}
+::-webkit-scrollbar{width:6px;}::-webkit-scrollbar-track{background:var(--navy);}::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+a{text-decoration:none;}
+button{font-family:inherit;}
+.jakarta{font-family:'Plus Jakarta Sans',sans-serif;}
+
+/* ── Layout */
+.container{max-width:1100px;margin:0 auto;padding:0 20px;}
+
+/* ── Navbar */
+nav{position:sticky;top:0;z-index:100;background:rgba(15,23,42,0.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--slate);}
+.nav-inner{height:60px;display:flex;align-items:center;justify-content:space-between;}
+.brand{display:flex;align-items:center;gap:10px;}
+.brand img{height:36px;width:36px;border-radius:8px;object-fit:cover;}
+.brand-name{font-family:'Plus Jakarta Sans',sans-serif;font-weight:900;font-size:1.3rem;color:var(--cyan);letter-spacing:-0.5px;}
+.nav-actions{display:flex;align-items:center;gap:8px;}
+.nav-btn{background:var(--slate);border:1px solid var(--border);color:var(--muted);padding:7px 12px;border-radius:10px;font-weight:600;font-size:13px;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:5px;}
+.nav-btn:hover{border-color:var(--cyan);color:var(--cyan);}
+.nav-btn-primary{background:var(--cyan);color:var(--navy);border:none;padding:8px 18px;border-radius:10px;font-weight:700;font-size:14px;cursor:pointer;transition:all .2s;}
+.nav-btn-primary:hover{background:#0891b2;}
+
+/* ── Notification bell */
+.bell-wrap{position:relative;}
+.bell-btn{background:var(--slate);border:1px solid var(--border);border-radius:10px;padding:8px 10px;cursor:pointer;color:var(--muted);position:relative;display:flex;align-items:center;font-size:16px;}
+.bell-badge{position:absolute;top:-4px;right:-4px;background:var(--red);color:#fff;width:18px;height:18px;border-radius:50%;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;border:2px solid var(--navy);}
+.notif-dropdown{position:absolute;right:0;top:calc(100% + 8px);width:300px;background:var(--slate);border:1px solid var(--border);border-radius:14px;box-shadow:0 20px 50px rgba(0,0,0,.5);z-index:200;overflow:hidden;display:none;}
+.notif-dropdown.open{display:block;}
+.notif-header{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+.notif-header span{color:var(--text);font-weight:700;font-size:14px;}
+.notif-clear{background:none;border:none;color:var(--dim);font-size:12px;cursor:pointer;}
+.notif-item{padding:10px 16px;border-bottom:1px solid var(--navy);}
+.notif-item.unread{background:rgba(30,90,143,.13);}
+.notif-item p{color:#CBD5E1;font-size:13px;}
+.notif-item small{color:#475569;font-size:11px;margin-top:2px;display:block;}
+.notif-empty{padding:16px;text-align:center;color:var(--dim);font-size:13px;}
+
+/* ── Buttons */
+.btn{padding:10px 20px;border-radius:10px;font-weight:700;font-size:14px;cursor:pointer;transition:all .2s;border:none;display:inline-flex;align-items:center;justify-content:center;}
+.btn-primary{background:var(--cyan);color:var(--navy);}
+.btn-primary:hover{background:#0891b2;}
+.btn-dark{background:var(--navy);color:#fff;border:1px solid var(--border);}
+.btn-dark:hover{border-color:var(--cyan);}
+.btn-outline{background:transparent;color:var(--cyan);border:2px solid var(--cyan);}
+.btn-outline:hover{background:rgba(6,182,212,.1);}
+.btn-gold{background:linear-gradient(135deg,#F59E0B,#D97706);color:var(--navy);}
+.btn-ghost{background:var(--slate);color:var(--muted);border:1px solid var(--border);}
+.btn-ghost:hover{border-color:var(--cyan);}
+.btn:disabled{opacity:.6;cursor:not-allowed;}
+.btn-full{width:100%;}
+
+/* ── Sections */
+main{max-width:1100px;margin:0 auto;padding:0 20px;}
+
+/* Hero */
+.hero{text-align:center;padding:80px 0 60px;}
+.hero-pill{display:inline-flex;align-items:center;gap:6px;background:#E0F2FE;color:#0369A1;border-radius:20px;padding:6px 14px;font-size:13px;font-weight:600;margin-bottom:20px;}
+.hero-title{font-family:'Plus Jakarta Sans',sans-serif;font-size:clamp(2.2rem,6vw,4.5rem);font-weight:900;line-height:1.1;margin-bottom:20px;background:linear-gradient(135deg,#0F172A 0%,#06B6D4 50%,#8B5CF6 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.hero-desc{font-size:17px;color:#475569;max-width:580px;margin:0 auto 32px;line-height:1.7;}
+.hero-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;}
+
+/* Stats */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;margin-bottom:80px;}
+.stat-card{text-align:center;padding:24px 16px;background:#fff;border-radius:16px;border:1px solid #E2E8F0;transition:all .3s;}
+.stat-card:hover{transform:translateY(-3px);box-shadow:0 12px 40px rgba(6,182,212,.15);}
+.stat-icon{font-size:28px;margin-bottom:4px;}
+.stat-val{font-size:2rem;font-weight:900;color:var(--cyan);font-family:'Plus Jakarta Sans',sans-serif;}
+.stat-label{font-size:12px;color:var(--dim);margin-top:4px;}
+
+/* Section headers */
+.sec-header{text-align:center;margin-bottom:40px;}
+.sec-title{font-family:'Plus Jakarta Sans',sans-serif;font-size:2.2rem;font-weight:900;color:var(--navy);margin-bottom:8px;}
+.sec-sub{color:var(--dim);}
+
+/* Services */
+.services-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;}
+.service-card{background:#fff;border:1px solid #E2E8F0;border-radius:18px;padding:24px;transition:all .3s;}
+.service-card:hover{transform:translateY(-3px);box-shadow:0 12px 40px rgba(6,182,212,.15);border-color:var(--cyan);}
+.svc-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;}
+.svc-icon{font-size:32px;background:#E0F9FF;width:52px;height:52px;border-radius:12px;display:flex;align-items:center;justify-content:center;}
+.badge{background:#FEF3C7;color:#92400E;border:1px solid rgba(146,64,14,.27);border-radius:20px;padding:2px 10px;font-size:11px;font-weight:700;letter-spacing:.5px;}
+.svc-title{font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:18px;color:var(--navy);margin-bottom:6px;}
+.svc-desc{font-size:13px;color:var(--dim);margin-bottom:14px;}
+.svc-list{list-style:none;margin-bottom:18px;}
+.svc-list li{display:flex;align-items:center;gap:7px;font-size:13px;color:#475569;margin-bottom:5px;}
+.svc-list li::before{content:"✓";color:var(--cyan);font-size:12px;}
+
+/* Pricing */
+#pricing{margin-bottom:80px;}
+.pricing-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;align-items:start;}
+.price-card{background:#fff;border:2px solid #E2E8F0;border-radius:20px;padding:28px;position:relative;transition:all .3s;}
+.price-card:hover{transform:translateY(-3px);box-shadow:0 12px 40px rgba(6,182,212,.15);}
+.price-card.featured{background:var(--navy);border-color:var(--cyan);transform:scale(1.04);box-shadow:0 20px 60px rgba(6,182,212,.2);}
+.price-card.featured:hover{transform:scale(1.04) translateY(-3px);}
+.price-badge{position:absolute;top:-14px;left:50%;transform:translateX(-50%);border-radius:20px;padding:4px 16px;font-size:12px;font-weight:800;color:#fff;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.2);}
+.price-name{font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:20px;color:var(--navy);margin-bottom:6px;}
+.price-card.featured .price-name{color:var(--text);}
+.price-desc{font-size:13px;color:var(--dim);margin-bottom:16px;}
+.price-card.featured .price-desc{color:var(--muted);}
+.price-amount{font-size:3rem;font-weight:900;font-family:'Plus Jakarta Sans',sans-serif;margin-bottom:20px;}
+.price-features{list-style:none;margin-bottom:24px;}
+.price-features li{display:flex;align-items:center;gap:8px;font-size:13px;color:#475569;margin-bottom:8px;}
+.price-card.featured .price-features li{color:#CBD5E1;}
+.price-note{text-align:center;margin-top:20px;color:#94A3B8;font-size:13px;}
+
+/* Influencer */
+.influencer-section{background:var(--navy);border-radius:24px;padding:48px 36px;margin-bottom:80px;}
+.influencer-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-bottom:28px;}
+.infl-card{background:var(--slate);border-radius:16px;padding:20px;}
+.infl-card h3{color:var(--cyan);font-weight:700;margin-bottom:14px;}
+.infl-list{list-style:none;}
+.infl-list li{display:flex;align-items:center;gap:8px;font-size:13px;color:#CBD5E1;margin-bottom:8px;}
+.infl-list li::before{content:"✓";color:var(--cyan);}
+
+/* Testimonials */
+.test-stars{display:flex;justify-content:center;align-items:center;gap:6px;}
+.stars{display:flex;gap:2px;}
+.star{font-size:16px;}
+.test-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;}
+.test-card{background:#fff;border:1px solid #E2E8F0;border-radius:16px;padding:22px;transition:all .3s;}
+.test-card:hover{transform:translateY(-3px);box-shadow:0 12px 40px rgba(6,182,212,.15);}
+.test-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;}
+.test-name{font-weight:700;color:var(--navy);font-size:15px;}
+.test-company{font-size:12px;color:var(--muted);}
+.test-quote{font-size:13px;color:#475569;font-style:italic;line-height:1.6;}
+
+/* Process */
+.process-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px;}
+.process-card{background:#fff;border-radius:18px;padding:28px 20px;border:1px solid #E2E8F0;text-align:center;position:relative;transition:all .3s;}
+.process-card:hover{transform:translateY(-3px);box-shadow:0 12px 40px rgba(6,182,212,.15);}
+.step-badge{position:absolute;top:-14px;left:50%;transform:translateX(-50%);color:#fff;border-radius:20px;padding:2px 14px;font-size:11px;font-weight:900;white-space:nowrap;}
+.step-icon{font-size:36px;margin-bottom:10px;margin-top:8px;}
+.step-title{font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:17px;color:var(--navy);margin-bottom:6px;}
+.step-time{border-radius:12px;padding:2px 10px;font-size:11px;font-weight:700;display:inline-block;margin-bottom:10px;}
+.step-desc{font-size:13px;color:var(--dim);line-height:1.6;}
+
+/* Comparison table */
+.table-wrap{overflow-x:auto;border-radius:18px;border:1px solid #E2E8F0;background:#fff;}
+table{width:100%;border-collapse:collapse;min-width:560px;}
+thead tr{background:var(--navy);}
+th{padding:16px 20px;font-size:13px;font-weight:700;}
+th:first-child{text-align:left;color:var(--muted);width:30%;}
+th:nth-child(2){text-align:center;color:var(--cyan);font-size:14px;font-weight:900;}
+th:nth-child(3),th:nth-child(4){text-align:center;color:var(--dim);}
+tbody tr{border-top:1px solid #F1F5F9;}
+tbody tr:nth-child(odd){background:#fff;}
+tbody tr:nth-child(even){background:#F8FAFC;}
+td{padding:14px 20px;font-size:13px;}
+td:first-child{color:#374151;font-weight:600;}
+td:nth-child(2){text-align:center;color:var(--navy);font-weight:700;background:rgba(224,249,255,.2);}
+td:nth-child(3),td:nth-child(4){text-align:center;color:var(--dim);}
+
+/* FAQ */
+.faq-wrap{max-width:720px;margin:0 auto;}
+.faq-item{border:1px solid #E2E8F0;border-radius:14px;margin-bottom:10px;overflow:hidden;transition:all .3s;}
+.faq-item.open{box-shadow:0 4px 20px rgba(6,182,212,.1);}
+.faq-btn{width:100%;padding:18px 20px;display:flex;justify-content:space-between;align-items:center;background:none;border:none;cursor:pointer;text-align:left;}
+.faq-q{font-size:15px;font-weight:700;color:var(--navy);}
+.faq-icon{font-size:20px;color:var(--cyan);font-weight:700;transition:transform .3s;flex-shrink:0;margin-left:12px;}
+.faq-item.open .faq-icon{transform:rotate(45deg);}
+.faq-ans{padding:0 20px 18px;border-top:1px solid #F1F5F9;display:none;}
+.faq-item.open .faq-ans{display:block;}
+.faq-ans p{font-size:14px;color:#475569;line-height:1.7;padding-top:12px;}
+
+/* CTA */
+.cta-section{background:linear-gradient(135deg,#0F172A 0%,#1E3A5F 100%);border-radius:24px;text-align:center;padding:60px 32px;margin-bottom:80px;}
+.cta-title{font-family:'Plus Jakarta Sans',sans-serif;font-size:2rem;font-weight:900;color:var(--text);margin-bottom:12px;}
+.cta-sub{color:var(--muted);max-width:500px;margin:0 auto 28px;line-height:1.6;}
+.cta-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;}
+
+/* Footer */
+footer{background:var(--navy);border-top:1px solid var(--slate);}
+.footer-inner{padding:48px 20px 24px;max-width:1100px;margin:0 auto;}
+.footer-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:32px;margin-bottom:32px;}
+.footer-brand{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+.footer-brand img{height:32px;border-radius:8px;}
+.footer-brand-name{font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;color:var(--cyan);font-size:1.1rem;}
+.footer-desc{color:var(--dim);font-size:13px;line-height:1.6;}
+.footer-title{color:var(--text);font-weight:700;margin-bottom:12px;}
+.footer-list{list-style:none;color:var(--dim);font-size:13px;}
+.footer-list li{margin-bottom:6px;}
+.footer-list a{color:var(--cyan);}
+.footer-link-btn{background:none;border:none;color:var(--dim);font-size:13px;cursor:pointer;}
+.footer-link-btn:hover{color:var(--cyan);}
+.footer-copy{border-top:1px solid var(--slate);padding-top:20px;text-align:center;color:var(--border);font-size:13px;}
+
+/* Float button */
+.float-btn{position:fixed;bottom:24px;right:24px;z-index:999;}
+.float-gmail{width:54px;height:54px;border-radius:50%;background:#EA4335;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 20px rgba(234,67,53,.5);transition:transform .2s;}
+.float-gmail:hover{transform:scale(1.15);}
+
+/* ── Modals */
+.modal-overlay{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.7);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:16px;}
+.modal-overlay.open{display:flex;}
+.modal-box{background:var(--navy);border:1px solid #1E3A5F;border-radius:20px;width:100%;max-width:480px;max-height:90vh;overflow-y:auto;padding:28px;box-shadow:0 25px 60px rgba(0,0,0,.6);}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;}
+.modal-title{color:var(--text);font-weight:800;font-size:20px;font-family:'Plus Jakarta Sans',sans-serif;}
+.modal-close{background:var(--slate);border:none;color:var(--muted);width:32px;height:32px;border-radius:8px;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;}
+.modal-note{background:#0D2137;border:1px solid #1E3A5F;border-radius:10px;padding:10px 14px;margin-bottom:16px;font-size:13px;color:#7DD3FC;}
+
+/* Form fields */
+.field{margin-bottom:14px;}
+.field label{color:var(--muted);font-size:13px;font-weight:600;display:block;margin-bottom:5px;}
+.field label .req{color:#F87171;}
+.field input,.field select,.field textarea{width:100%;padding:10px 14px;background:var(--slate);border:1px solid var(--border);border-radius:10px;color:var(--text);font-size:14px;outline:none;box-sizing:border-box;font-family:inherit;}
+.field input.err,.field select.err,.field textarea.err{border-color:#F87171;}
+.field .err-msg{color:#F87171;font-size:12px;margin-top:4px;}
+.field textarea{resize:vertical;}
+.field select{color:var(--muted);}
+.field select.filled{color:var(--text);}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+
+/* Radio */
+.radio-group{display:flex;gap:12px;}
+.radio-label{display:flex;align-items:center;gap:6px;cursor:pointer;color:#CBD5E1;font-size:14px;}
+
+/* Dashboard */
+.dash-tabs{display:flex;gap:8px;margin-bottom:20px;border-bottom:1px solid var(--slate);padding-bottom:12px;}
+.dash-tab{background:var(--slate);color:var(--muted);border:none;border-radius:8px;padding:7px 14px;font-size:13px;font-weight:700;cursor:pointer;}
+.dash-tab.active{background:var(--cyan);color:var(--navy);}
+.order-card{background:var(--slate);border-radius:12px;padding:16px;margin-bottom:12px;border:1px solid var(--border);}
+.order-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;}
+.order-id{color:var(--text);font-weight:700;font-size:14px;}
+.order-svc{color:var(--muted);font-size:12px;margin-top:2px;}
+.order-meta{display:flex;gap:12px;align-items:center;flex-wrap:wrap;}
+.order-meta span{color:var(--dim);font-size:12px;}
+.status-badge{border-radius:20px;padding:3px 10px;font-size:11px;font-weight:700;}
+/* Status colors */
+.s-pending{background:#FEF3C7;color:#F59E0B;}
+.s-inProgress{background:#DBEAFE;color:#3B82F6;}
+.s-review{background:#EDE9FE;color:#8B5CF6;}
+.s-completed{background:#D1FAE5;color:#10B981;}
+.s-revision{background:#FEE2E2;color:#EF4444;}
+
+/* Status tracker */
+.tracker{margin-top:12px;display:flex;align-items:center;gap:4px;}
+.tracker-step{display:flex;align-items:center;flex:1;}
+.t-step-inner{text-align:center;flex:1;}
+.t-dot{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;margin:0 auto 3px;}
+.t-dot.active{background:var(--cyan);color:var(--navy);}
+.t-dot.inactive{background:var(--border);color:var(--dim);}
+.t-label{font-size:9px;}
+.t-label.active{color:var(--cyan);}
+.t-label.inactive{color:#475569;}
+.t-line{height:2px;flex:1;margin:0 2px 16px;}
+.t-line.active{background:var(--cyan);}
+.t-line.inactive{background:var(--border);}
+
+/* Revision info */
+.revision-info{background:#FEF2F2;border:1px solid #FCA5A5;border-radius:8px;padding:8px 12px;margin-top:10px;}
+.revision-title{color:#DC2626;font-size:12px;font-weight:700;}
+.revision-reason{color:#7F1D1D;font-size:12px;margin-top:2px;}
+.revision-status{color:#DC2626;font-size:11px;margin-top:4px;}
+
+/* Order actions */
+.order-actions{display:flex;gap:8px;margin-top:12px;}
+.order-ref{background:var(--navy);border-radius:10px;padding:10px 14px;margin-bottom:16px;}
+.order-ref p{color:var(--muted);font-size:12px;}
+.order-ref strong{color:var(--text);}
+
+/* Notification items in dashboard */
+.dash-notif-head{display:flex;justify-content:space-between;margin-bottom:12px;}
+.dash-notif-item{border-radius:10px;padding:12px 14px;margin-bottom:8px;border:1px solid;}
+.dash-notif-item.read{background:var(--slate);border-color:var(--border);}
+.dash-notif-item.unread{background:#1E3A5F;border-color:#1E5F8F;}
+.dash-notif-item p{color:#CBD5E1;font-size:13px;}
+.dash-notif-item small{color:#475569;font-size:11px;margin-top:4px;display:block;}
+
+/* Section spacing */
+section{margin-bottom:80px;}
+
+/* Testimonials section special */
+.test-rating-row{display:flex;justify-content:center;align-items:center;gap:6px;}
+
+/* Responsive */
+@media(max-width:600px){
+  .nav-actions .nav-btn span{display:none;}
+  .hero{padding:60px 0 40px;}
+  .hero-title{font-size:2rem;}
+}
+</style>
+</head>
+<body>
+  
+<!-- ══ NAVBAR ══════════════════════════════════════════════════════════════════ -->
+<nav>
+  <div class="container nav-inner">
+    <div class="brand">
+      <img src="https://files.manuscdn.com/user_upload_by_module/session_file/310519663722967486/DrPUesAuQpLGFCAu.jpg" alt="Logo" />
+      <span class="brand-name">Neural Canvas</span>
+    </div>
+    <div class="nav-actions">
+      <!-- Notification Bell -->
+      <div class="bell-wrap" id="bellWrap">
+        <button class="bell-btn" id="bellBtn" onclick="toggleNotif()">
+          🔔
+          <span class="bell-badge" id="bellBadge">1</span>
+        </button>
+        <div class="notif-dropdown" id="notifDropdown">
+          <div class="notif-header">
+            <span>Notifications</span>
+            <button class="notif-clear" onclick="clearNotifications()">Clear all</button>
+          </div>
+          <div id="notifList"></div>
+        </div>
+      </div>
+
+      <button class="nav-btn" onclick="openDashboard()">📊 Dashboard</button>
+
+      <a class="nav-btn" href="https://mail.google.com/mail/?view=cm&to=atik0721k@gmail.com" target="_blank" rel="noopener noreferrer">✉️</a>
+
+      <a class="nav-btn" style="color:#EC4899;" href="https://www.instagram.com/atiur.ar?igsh=MXJpc3diejlnMTA4ag==" target="_blank" rel="noopener noreferrer">📸</a>
+
+      <button class="btn btn-primary nav-btn-primary" onclick="openOrder('')">Get Started</button>
+    </div>
+  </div>
+</nav>
+
+<!-- ══ MAIN ════════════════════════════════════════════════════════════════════ -->
+<main>
+
+  <!-- ── Hero ─────────────────────────────────────────────────────────────── -->
+  <section class="hero" style="margin-bottom:0;padding-bottom:60px;">
+    <div class="hero-pill">⏱️ Average Delivery: 15 Working Hours</div>
+    <h1 class="hero-title">AI-Powered Solutions<br />for Your Business</h1>
+    <p class="hero-desc">
+      I'm <strong>Atiur Rahman</strong>, an AI Consultant, Graphic Designer &amp; Digital Marketing Strategist. Based in
+      <strong style="color:var(--navy);font-size:20px;font-family:'Plus Jakarta Sans',sans-serif;font-weight:900;">📍 Darbhanga, Bihar</strong>
+      — Transforming ideas into measurable results with cutting-edge AI solutions.
+    </p>
+    <div class="hero-btns">
+      <button class="btn btn-primary" style="padding:12px 28px;font-size:15px;border-radius:12px;" onclick="openOrder('')">🚀 Start Your Project</button>
+      <button class="btn btn-outline" style="padding:12px 28px;font-size:15px;border-radius:12px;" onclick="openAppointment()">📅 Book a Consultation</button>
+    </div>
+  </section>
+
+  <!-- ── Stats ─────────────────────────────────────────────────────────────── -->
+  <section>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-icon">✅</div><div class="stat-val">50+</div><p class="stat-label">Projects Completed</p></div>
+      <div class="stat-card"><div class="stat-icon">😊</div><div class="stat-val">40+</div><p class="stat-label">Happy Clients</p></div>
+      <div class="stat-card"><div class="stat-icon">📈</div><div class="stat-val">300%</div><p class="stat-label">Avg ROI Increase</p></div>
+      <div class="stat-card"><div class="stat-icon">⭐</div><div class="stat-val">4.8/5</div><p class="stat-label">Star Rating</p></div>
+    </div>
+  </section>
+
+  <!-- ── Services ──────────────────────────────────────────────────────────── -->
+  <section>
+    <div class="sec-header">
+      <h2 class="sec-title">Our Services</h2>
+      <p class="sec-sub">Professional services tailored for your growth</p>
+    </div>
+    <div class="services-grid">
+      <!-- Graphic Design -->
+      <div class="service-card">
+        <div class="svc-top"><div class="svc-icon">🎨</div><span class="badge">Starting ₹299</span></div>
+        <h3 class="svc-title">Graphic Design</h3>
+        <p class="svc-desc">Professional visual design that captures your brand identity.</p>
+        <ul class="svc-list"><li>Logo Design</li><li>Business Card &amp; Stationery</li><li>Fonts &amp; Typography</li><li>Design Consultation</li><li>Flyer Design</li><li>Poster Design</li><li>Menu Design</li></ul>
+        <button class="btn btn-dark btn-full" onclick="openOrder('Graphic Design')">Order Now</button>
+      </div>
+      <!-- Digital Marketing -->
+      <div class="service-card">
+        <div class="svc-top"><div class="svc-icon">📈</div><span class="badge">Starting ₹499</span></div>
+        <h3 class="svc-title">Digital Marketing</h3>
+        <p class="svc-desc">Data-driven strategies to grow your online presence.</p>
+        <ul class="svc-list"><li>Social Media Marketing</li><li>Paid Social Media</li><li>Influencer Marketing</li><li>Facebook Ads Campaigns</li><li>Instagram Marketing</li><li>Video Marketing</li><li>Marketing Strategy</li><li>Marketing Consultations</li><li>Marketing Concepts &amp; Ideation</li><li>Conscious Branding &amp; Marketing</li></ul>
+        <button class="btn btn-dark btn-full" onclick="openOrder('Digital Marketing')">Order Now</button>
+      </div>
+      <!-- Writing -->
+      <div class="service-card">
+        <div class="svc-top"><div class="svc-icon">✍️</div><span class="badge">Starting ₹499</span></div>
+        <h3 class="svc-title">Writing &amp; Translation</h3>
+        <p class="svc-desc">Compelling content that engages and converts your audience.</p>
+        <ul class="svc-list"><li>Content Strategy</li><li>Script Writing</li><li>Creative Writing</li><li>Podcast Writing</li><li>Research Summarise</li><li>AI Content Editing</li></ul>
+        <button class="btn btn-dark btn-full" onclick="openOrder('Writing & Translation')">Order Now</button>
+      </div>
+      <!-- Business -->
+      <div class="service-card">
+        <div class="svc-top"><div class="svc-icon">💼</div><span class="badge">Starting ₹499</span></div>
+        <h3 class="svc-title">Business &amp; Marketing</h3>
+        <p class="svc-desc">Strategic business solutions powered by AI.</p>
+        <ul class="svc-list"><li>Business Names &amp; Slogans</li><li>Product Description</li><li>Business Growth with AI</li><li>Business Consulting</li><li>Event Management</li><li>Product Management</li></ul>
+        <button class="btn btn-dark btn-full" onclick="openOrder('Business & Marketing')">Order Now</button>
+      </div>
+      <!-- Video -->
+      <div class="service-card">
+        <div class="svc-top"><div class="svc-icon">🎬</div><span class="badge">Starting ₹499</span></div>
+        <h3 class="svc-title">Video &amp; Animation</h3>
+        <p class="svc-desc">Dynamic video content that tells your story.</p>
+        <ul class="svc-list"><li>Video Editing</li><li>Intro &amp; Outro Videos</li><li>Video Template Editing</li><li>Subtitles &amp; Captions</li></ul>
+        <button class="btn btn-dark btn-full" onclick="openOrder('Video & Animation')">Order Now</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Pricing ────────────────────────────────────────────────────────────── -->
+  <section id="pricing">
+    <div class="sec-header">
+      <h2 class="sec-title">💰 Pricing Plans</h2>
+      <p class="sec-sub">Transparent pricing. Contact Atiur after ordering for payment details.</p>
+    </div>
+    <div class="pricing-grid">
+      <!-- A3 -->
+      <div class="price-card">
+        <h3 class="price-name">A3 Quality</h3>
+        <p class="price-desc">Basic solution for small projects &amp; startups</p>
+        <div class="price-amount" style="color:#06B6D4;">₹499</div>
+        <ul class="price-features">
+          <li><span style="color:#06B6D4;">✓</span> Delivery: 15 working hours</li>
+          <li><span style="color:#06B6D4;">✓</span> 2 Revisions</li>
+          <li><span style="color:#06B6D4;">✓</span> Basic support</li>
+          <li><span style="color:#06B6D4;">✓</span> 1 Concept</li>
+        </ul>
+        <button class="btn btn-dark btn-full" style="padding:12px;font-size:15px;border-radius:12px;" onclick="openOrder('')">Get Started →</button>
+      </div>
+      <!-- A2 Featured -->
+      <div class="price-card featured">
+        <div class="price-badge" style="background:linear-gradient(135deg,#F59E0B,#D97706);">⭐ Recommended</div>
+        <h3 class="price-name" style="margin-top:8px;">A2 Quality</h3>
+        <p class="price-desc">Most popular — best value for growing brands</p>
+        <div class="price-amount" style="color:#F59E0B;">₹999</div>
+        <ul class="price-features">
+          <li><span style="color:#F59E0B;">✓</span> Delivery: 12 working hours</li>
+          <li><span style="color:#F59E0B;">✓</span> Unlimited Revisions</li>
+          <li><span style="color:#F59E0B;">✓</span> Priority support</li>
+          <li><span style="color:#F59E0B;">✓</span> 3 Concepts</li>
+          <li><span style="color:#F59E0B;">✓</span> Source files included</li>
+        </ul>
+        <button class="btn btn-gold btn-full" style="padding:12px;font-size:15px;border-radius:12px;" onclick="openOrder('')">Get Started →</button>
+      </div>
+      <!-- A1 -->
+      <div class="price-card">
+        <div class="price-badge" style="background:#8B5CF6;">👑 Premium</div>
+        <h3 class="price-name" style="margin-top:8px;">A1 Quality</h3>
+        <p class="price-desc">Premium solution for big brands &amp; agencies</p>
+        <div class="price-amount" style="color:#8B5CF6;">₹1999</div>
+        <ul class="price-features">
+          <li><span style="color:#8B5CF6;">✓</span> Delivery: 10 working hours</li>
+          <li><span style="color:#8B5CF6;">✓</span> Unlimited Revisions</li>
+          <li><span style="color:#8B5CF6;">✓</span> 24/7 VIP support</li>
+          <li><span style="color:#8B5CF6;">✓</span> 5 Concepts</li>
+          <li><span style="color:#8B5CF6;">✓</span> Source files + Brand guide</li>
+          <li><span style="color:#8B5CF6;">✓</span> Dedicated manager</li>
+        </ul>
+        <button class="btn btn-dark btn-full" style="padding:12px;font-size:15px;border-radius:12px;" onclick="openOrder('')">Get Started →</button>
+      </div>
+    </div>
+    <p class="price-note">💬 Payment details (UPI/Bank) will be shared by Atiur after order confirmation.</p>
+  </section>
+
+  <!-- ── Influencer Section ─────────────────────────────────────────────────── -->
+  <section class="influencer-section">
+    <div class="sec-header" style="margin-bottom:32px;">
+      <h2 style="font-family:'Plus Jakarta Sans',sans-serif;font-size:2rem;font-weight:900;color:var(--text);margin-bottom:8px;">🌟 Influencer Promotion Services</h2>
+      <p style="color:var(--muted);">Grow your brand with trusted local influencers.</p>
+    </div>
+    <div class="influencer-grid">
+      <div class="infl-card">
+        <h3>What We Offer</h3>
+        <ul class="infl-list">
+          <li>Local influencer collaborations</li><li>Instagram &amp; Facebook promotions</li><li>Reel &amp; short video marketing</li><li>Brand awareness campaigns</li><li>AI-powered marketing strategy</li>
+        </ul>
+      </div>
+      <div class="infl-card">
+        <h3>Why Work With Us?</h3>
+        <ul class="infl-list">
+          <li>Access to trusted influencers</li><li>Better local audience reach</li><li>Professional campaign management</li><li>Affordable promotion packages</li><li>Direct communication support</li>
+        </ul>
+      </div>
+    </div>
+    <div style="text-align:center;">
+      <button class="btn btn-primary" style="padding:12px 32px;font-size:15px;" onclick="openOrder('Influencer Marketing')">Partner With Us 🤝</button>
+    </div>
+  </section>
+
+  <!-- ── Testimonials ───────────────────────────────────────────────────────── -->
+  <section>
+    <div class="sec-header">
+      <h2 class="sec-title">What My Clients Say</h2>
+      <div class="test-stars">
+        <div class="stars">
+          <span class="star" style="color:#F59E0B;">★</span><span class="star" style="color:#F59E0B;">★</span><span class="star" style="color:#F59E0B;">★</span><span class="star" style="color:#F59E0B;">★</span><span class="star" style="color:#F59E0B;">★</span>
+        </div>
+        <span style="font-weight:700;color:var(--navy);">4.8/5</span>
+        <span style="color:var(--muted);">• 40+ Reviews</span>
+      </div>
+    </div>
+    <div class="test-grid">
+      <div class="test-card">
+        <div class="test-top">
+          <div><p class="test-name">Rajesh Kumar</p><p class="test-company">Kumar Digital Marketing</p></div>
+          <div class="stars" style="font-size:14px;"><span style="color:#F59E0B;">★★★★★</span></div>
+        </div>
+        <p class="test-quote">"Atiur bhai ne mera poora brand identity design kiya. Logo se lekar social media banners tak — sab ekdum professional! 15 ghante mein kaam deliver kar diya. Highly recommended!"</p>
+      </div>
+      <div class="test-card">
+        <div class="test-top">
+          <div><p class="test-name">Priya Singh</p><p class="test-company">Singh Fashion Brand</p></div>
+          <div class="stars" style="font-size:14px;"><span style="color:#F59E0B;">★★★★★</span></div>
+        </div>
+        <p class="test-quote">"Best graphic designer mile hain mujhe. Logo design ne hamare brand ki pehchaan hi badal di. Bahut affordable aur fast delivery. Atiur bhai ka kaam lajawaab hai!"</p>
+      </div>
+      <div class="test-card">
+        <div class="test-top">
+          <div><p class="test-name">Amit Patel</p><p class="test-company">Patel Tech Solutions</p></div>
+          <div class="stars" style="font-size:14px;"><span style="color:#F59E0B;">★★★★</span><span style="color:#334155;">★</span></div>
+        </div>
+        <p class="test-quote">"AI consulting se hamara workflow 3x fast ho gaya. Digital marketing strategy ne sales double kar di. Bahut acha experience raha. Zaroor dubara kaam karunga."</p>
+      </div>
+      <div class="test-card">
+        <div class="test-top">
+          <div><p class="test-name">Neha Sharma</p><p class="test-company">Sharma E-commerce</p></div>
+          <div class="stars" style="font-size:14px;"><span style="color:#F59E0B;">★★★★★</span></div>
+        </div>
+        <p class="test-quote">"Influencer marketing campaign se hamare brand ki awareness bahut badh gayi. Atiur ne bilkul sahi creators se connect karaya. Ek dum professional service!"</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Process Timeline ───────────────────────────────────────────────────── -->
+  <section>
+    <div class="sec-header">
+      <h2 class="sec-title">🎯 How We Work</h2>
+      <p class="sec-sub">Simple 4-step process — fast, transparent, professional</p>
+    </div>
+    <div class="process-grid">
+      <div class="process-card">
+        <div class="step-badge" style="background:#06B6D4;">STEP 01</div>
+        <div class="step-icon">🔍</div>
+        <h3 class="step-title">Discovery</h3>
+        <span class="step-time" style="background:rgba(6,182,212,.13);color:#06B6D4;">1–2 hrs</span>
+        <p class="step-desc">We understand your goals, target audience, and business vision deeply.</p>
+      </div>
+      <div class="process-card">
+        <div class="step-badge" style="background:#8B5CF6;">STEP 02</div>
+        <div class="step-icon">📐</div>
+        <h3 class="step-title">Strategy</h3>
+        <span class="step-time" style="background:rgba(139,92,246,.13);color:#8B5CF6;">2–3 hrs</span>
+        <p class="step-desc">Build a custom roadmap with timelines, tools, and deliverables.</p>
+      </div>
+      <div class="process-card">
+        <div class="step-badge" style="background:#F59E0B;">STEP 03</div>
+        <div class="step-icon">⚡</div>
+        <h3 class="step-title">Execution</h3>
+        <span class="step-time" style="background:rgba(245,158,11,.13);color:#F59E0B;">5–8 hrs</span>
+        <p class="step-desc">AI-powered design, content &amp; marketing execution at full speed.</p>
+      </div>
+      <div class="process-card">
+        <div class="step-badge" style="background:#10B981;">STEP 04</div>
+        <div class="step-icon">🚀</div>
+        <h3 class="step-title">Delivery</h3>
+        <span class="step-time" style="background:rgba(16,185,129,.13);color:#10B981;">1–2 hrs</span>
+        <p class="step-desc">Final review, revisions, handover with full source files.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Comparison Table ────────────────────────────────────────────────────── -->
+  <section>
+    <div class="sec-header">
+      <h2 class="sec-title">📊 Why Choose Neural Canvas?</h2>
+      <p class="sec-sub">See how we compare with freelancers and agencies</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Feature</th>
+            <th>⚡ Neural Canvas</th>
+            <th>Freelancer</th>
+            <th>Agency</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Delivery Time</td><td>⚡ 15 Hours</td><td>3–7 Days</td><td>7–14 Days</td></tr>
+          <tr><td>Price</td><td>💰 Starting ₹299</td><td>₹500–₹2000</td><td>₹5000+</td></tr>
+          <tr><td>AI-Powered Work</td><td>✅ Yes</td><td>❌ No</td><td>Sometimes</td></tr>
+          <tr><td>Unlimited Revisions</td><td>✅ Yes</td><td>❌ Limited</td><td>❌ Extra Cost</td></tr>
+          <tr><td>24/7 Support</td><td>✅ Yes</td><td>❌ No</td><td>⚠️ Business hrs</td></tr>
+          <tr><td>Local (Darbhanga)</td><td>✅ Yes</td><td>❌ Unknown</td><td>❌ No</td></tr>
+          <tr><td>Personal Attention</td><td>✅ 1-on-1</td><td>⚠️ Maybe</td><td>❌ Team handles</td></tr>
+          <tr><td>Source Files</td><td>✅ Always</td><td>⚠️ Extra cost</td><td>❌ Rarely</td></tr>
+                  </tbody>
+      </table>
+    </div>
+    <div style="text-align:center;margin-top:24px;">
+      <button class="btn btn-primary" style="padding:12px 32px;font-size:15px;" onclick="openOrder('')">🚀 Get Started with Neural Canvas</button>
+    </div>
+  </section>
+
+  <!-- ── FAQ ────────────────────────────────────────────────────────────────── -->
+  <section>
+    <div class="sec-header">
+      <h2 class="sec-title">❓ Frequently Asked Questions</h2>
+      <p class="sec-sub">Sabse common sawaal — seedha jawab</p>
+    </div>
+    <div class="faq-wrap">
+      <div class="faq-item" onclick="toggleFaq(0)">
+        <button class="faq-btn"><span class="faq-q">Delivery kitne time mein hoti hai?</span><span class="faq-icon">+</span></button>
+        <div class="faq-ans"><p>Hamare sab services ka average delivery time sirf 15 working hours hai. Urgent projects ke liye same-day delivery bhi available hai.</p></div>
+      </div>
+      <div class="faq-item" onclick="toggleFaq(1)">
+        <button class="faq-btn"><span class="faq-q">Payment kaise karein?</span><span class="faq-icon">+</span></button>
+        <div class="faq-ans"><p>Order place karne ke baad Atiur aapko directly UPI/Bank details share karega. Pehle payment confirm hogi, phir kaam shuru hoga.</p></div>
+      </div>
+      <div class="faq-item" onclick="toggleFaq(2)">
+        <button class="faq-btn"><span class="faq-q">Agar kaam pasand nahi aaya toh?</span><span class="faq-icon">+</span></button>
+        <div class="faq-ans"><p>Koi tension nahi! Hum unlimited revisions dete hain A2 aur A1 plans mein. Jab tak aap 100% satisfied nahi hote, hum kaam karte rahenge.</p></div>
+      </div>
+      <div class="faq-item" onclick="toggleFaq(3)">
+        <button class="faq-btn"><span class="faq-q">Kya aap Darbhanga ke bahar bhi kaam karte hain?</span><span class="faq-icon">+</span></button>
+        <div class="faq-ans"><p>Bilkul! Hum pure India mein aur internationally bhi kaam karte hain. Sab kuch online hota hai — email, WhatsApp aur video call ke zariye.</p></div>
+      </div>
+      <div class="faq-item" onclick="toggleFaq(4)">
+        <button class="faq-btn"><span class="faq-q">Source files milenge kya?</span><span class="faq-icon">+</span></button>
+        <div class="faq-ans"><p>Haan, A2 aur A1 plans mein poore source files (AI, PSD, Figma) milte hain. A3 plan mein final exported files milti hain.</p></div>
+      </div>
+      <div class="faq-item" onclick="toggleFaq(5)">
+        <button class="faq-btn"><span class="faq-q">Ek hi project mein multiple services le sakte hain?</span><span class="faq-icon">+</span></button>
+        <div class="faq-ans"><p>Bilkul! Hum combo packages bhi offer karte hain. Order form mein details likhein ya WhatsApp par direct baat karein.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── CTA ────────────────────────────────────────────────────────────────── -->
+  <section class="cta-section">
+    <h2 class="cta-title">Ready to Transform Your Business?</h2>
+    <p class="cta-sub">Let's discuss your project and find the perfect solution. Start your project or book a free consultation today.</p>
+    <div class="cta-btns">
+      <button class="btn btn-primary" style="padding:12px 28px;font-size:15px;" onclick="openOrder('')">🚀 Get Started</button>
+      <button class="btn btn-outline" style="padding:12px 28px;font-size:15px;" onclick="openAppointment()">📅 Book a Call</button>
+    </div>
+  </section>
+
+</main>
+
+<!-- ══ FOOTER ══════════════════════════════════════════════════════════════════ -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand">
+          <img src="https://files.manuscdn.com/user_upload_by_module/session_file/310519663722967486/DrPUesAuQpLGFCAu.jpg" alt="Logo" />
+          <span class="footer-brand-name">Neural Canvas</span>
+        </div>
+        <p class="footer-desc">AI-powered solutions for your business growth. Based in Darbhanga, Bihar.</p>
+      </div>
+      <div>
+        <h4 class="footer-title">Contact</h4>
+        <ul class="footer-list">
+          <li>👤 Atiur Rahman</li>
+          <li>📍 Darbhanga, Bihar</li>
+          <li><a href="mailto:atik0721k@gmail.com">📧 atik0721k@gmail.com</a></li>
+          <li><a href="https://www.instagram.com/atiur.ar?igsh=MXJpc3diejlnMTA4ag==" target="_blank" rel="noopener noreferrer">📸 @atiur.ar</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="footer-title">Quick Links</h4>
+        <ul class="footer-list">
+          <li><button class="footer-link-btn" onclick="openOrder('')">Services</button></li>
+          <li><button class="footer-link-btn" onclick="document.getElementById('pricing').scrollIntoView({behavior:'smooth'})">Pricing</button></li>
+          <li><button class="footer-link-btn" onclick="openOrder('')">Reviews</button></li>
+          <li><button class="footer-link-btn" onclick="openAppointment()">Book Consultation</button></li>
+          <li><button class="footer-link-btn" onclick="openDashboard()">Dashboard</button></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-copy">© 2026 Neural Canvas. All rights reserved. | Made with ❤️ in Darbhanga, Bihar</div>
+  </div>
+</footer>
+
+<!-- ══ FLOAT GMAIL BUTTON ══════════════════════════════════════════════════════ -->
+<div class="float-btn">
+  <a class="float-gmail" href="https://mail.google.com/mail/?view=cm&to=atik0721k@gmail.com&su=Query%20from%20Neural%20Canvas%20Website&body=Hi%20Atiur%2C%0A%0AI%20visited%20your%20website%20and%20would%20like%20to%20know%20more%20about%20your%20services.%0A%0AThank%20you." target="_blank" rel="noopener noreferrer" title="Email Atiur">
+    <svg viewBox="0 0 24 24" fill="white" width="22" height="22"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+  </a>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════════════════
+     MODALS
+══════════════════════════════════════════════════════════════════════════════ -->
+
+<!-- ── Order Modal ───────────────────────────────────────────────────────────── -->
+<div class="modal-overlay" id="orderModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 class="modal-title">📝 Place Your Order</h3>
+      <button class="modal-close" onclick="closeModal('orderModal')">×</button>
+    </div>
+    <p style="color:var(--dim);font-size:13px;margin-bottom:18px;">Fill in your details. Atiur will contact you for payment &amp; project details.</p>
+
+    <div class="field">
+      <label>Full Name <span class="req">*</span></label>
+      <input type="text" id="o-name" placeholder="Your full name" oninput="clearErr('o-name')" />
+      <div class="err-msg" id="e-o-name"></div>
+    </div>
+    <div class="field">
+      <label>Email <span class="req">*</span></label>
+      <input type="email" id="o-email" placeholder="your@email.com" oninput="clearErr('o-email')" />
+      <div class="err-msg" id="e-o-email"></div>
+    </div>
+    <div class="field">
+      <label>Phone Number <span class="req">*</span></label>
+      <input type="text" id="o-phone" placeholder="10-digit phone number" oninput="clearErr('o-phone')" />
+      <div class="err-msg" id="e-o-phone"></div>
+    </div>
+    <div class="field">
+      <label>Select Service <span class="req">*</span></label>
+      <select id="o-service" onchange="clearErr('o-service');this.classList.add('filled')">
+        <option value="">-- Select --</option>
+        <optgroup label="Graphic Design">
+          <option>Graphic Design — Logo Design</option>
+          <option>Graphic Design — Business Card &amp; Stationery</option>
+          <option>Graphic Design — Fonts &amp; Typography</option>
+          <option>Graphic Design — Design Consultation</option>
+          <option>Graphic Design — Flyer Design</option>
+          <option>Graphic Design — Poster Design</option>
+          <option>Graphic Design — Menu Design</option>
+        </optgroup>
+        <optgroup label="Digital Marketing">
+          <option>Digital Marketing — Social Media Marketing</option>
+          <option>Digital Marketing — Paid Social Media</option>
+          <option>Digital Marketing — Influencer Marketing</option>
+          <option>Digital Marketing — Facebook Ads Campaigns</option>
+          <option>Digital Marketing — Instagram Marketing</option>
+          <option>Digital Marketing — Video Marketing</option>
+          <option>Digital Marketing — Marketing Strategy</option>
+          <option>Digital Marketing — Marketing Consultations</option>
+          <option>Digital Marketing — Marketing Concepts &amp; Ideation</option>
+          <option>Digital Marketing — Conscious Branding &amp; Marketing</option>
+        </optgroup>
+        <optgroup label="Writing &amp; Translation">
+          <option>Writing &amp; Translation — Content Strategy</option>
+          <option>Writing &amp; Translation — Script Writing</option>
+          <option>Writing &amp; Translation — Creative Writing</option>
+          <option>Writing &amp; Translation — Podcast Writing</option>
+          <option>Writing &amp; Translation — Research Summarise</option>
+          <option>Writing &amp; Translation — AI Content Editing</option>
+        </optgroup>
+        <optgroup label="Business &amp; Marketing">
+          <option>Business &amp; Marketing — Business Names &amp; Slogans</option>
+          <option>Business &amp; Marketing — Product Description</option>
+          <option>Business &amp; Marketing — Business Growth with AI</option>
+          <option>Business &amp; Marketing — Business Consulting</option>
+          <option>Business &amp; Marketing — Event Management</option>
+          <option>Business &amp; Marketing — Product Management</option>
+        </optgroup>
+        <optgroup label="Video &amp; Animation">
+          <option>Video &amp; Animation — Video Editing</option>
+          <option>Video &amp; Animation — Intro &amp; Outro Videos</option>
+          <option>Video &amp; Animation — Video Template Editing</option>
+          <option>Video &amp; Animation — Subtitles &amp; Captions</option>
+        </optgroup>
+      </select>
+      <div class="err-msg" id="e-o-service"></div>
+    </div>
+    <div class="field">
+      <label>Project Details <span class="req">*</span></label>
+      <textarea id="o-message" rows="3" placeholder="Describe your project briefly..." oninput="clearErr('o-message')"></textarea>
+      <div class="err-msg" id="e-o-message"></div>
+    </div>
+    <div class="modal-note">💬 After order, Atiur will contact you directly for payment &amp; details. Notification will be sent to Gmail.</div>
+    <button class="btn btn-primary btn-full" id="orderSubmitBtn" style="padding:12px;font-size:15px;" onclick="submitOrder()">✅ Place Order &amp; Notify Atiur</button>
+  </div>
+</div>
+
+<!-- ── Appointment Modal ──────────────────────────────────────────────────────── -->
+<div class="modal-overlay" id="apptModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 class="modal-title">📅 Book a Free Consultation</h3>
+      <button class="modal-close" onclick="closeModal('apptModal')">×</button>
+    </div>
+    <p style="color:var(--dim);font-size:13px;margin-bottom:18px;">Let's discuss your project and find the perfect solution.</p>
+
+    <div class="field">
+      <label>Full Name <span class="req">*</span></label>
+      <input type="text" id="a-name" placeholder="Your name" oninput="clearErr('a-name')" />
+      <div class="err-msg" id="e-a-name"></div>
+    </div>
+    <div class="field">
+      <label>Email <span class="req">*</span></label>
+      <input type="email" id="a-email" placeholder="your@email.com" oninput="clearErr('a-email')" />
+      <div class="err-msg" id="e-a-email"></div>
+    </div>
+    <div class="field">
+      <label>Phone <span class="req">*</span></label>
+      <input type="text" id="a-phone" placeholder="Phone number" oninput="clearErr('a-phone')" />
+      <div class="err-msg" id="e-a-phone"></div>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label>Preferred Date <span class="req">*</span></label>
+        <input type="date" id="a-date" oninput="clearErr('a-date')" />
+        <div class="err-msg" id="e-a-date"></div>
+      </div>
+      <div class="field">
+        <label>Preferred Time <span class="req">*</span></label>
+        <input type="time" id="a-time" oninput="clearErr('a-time')" />
+        <div class="err-msg" id="e-a-time"></div>
+      </div>
+    </div>
+    <div class="field">
+      <label>Meeting Type</label>
+      <div class="radio-group">
+        <label class="radio-label"><input type="radio" name="meetingType" value="video" checked /> 📹 Video Call</label>
+        <label class="radio-label"><input type="radio" name="meetingType" value="phone" /> 📞 Phone Call</label>
+      </div>
+    </div>
+    <div class="field">
+      <label>Project Description <span class="req">*</span></label>
+      <textarea id="a-desc" rows="3" placeholder="Tell me about your project..." oninput="clearErr('a-desc')"></textarea>
+      <div class="err-msg" id="e-a-desc"></div>
+    </div>
+    <button class="btn btn-primary btn-full" id="apptSubmitBtn" style="padding:12px;font-size:15px;" onclick="submitAppt()">📅 Book Consultation &amp; Notify Atiur</button>
+  </div>
+</div>
+
+<!-- ── Dashboard Modal ───────────────────────────────────────────────────────── -->
+<div class="modal-overlay" id="dashModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 class="modal-title">📊 User Dashboard</h3>
+      <button class="modal-close" onclick="closeModal('dashModal')">×</button>
+    </div>
+    <div class="dash-tabs">
+      <button class="dash-tab active" id="tab-orders" onclick="switchDashTab('orders')">📦 Order History</button>
+      <button class="dash-tab" id="tab-notifications" onclick="switchDashTab('notifications')">🔔 Notifications</button>
+    </div>
+    <div id="dashOrdersTab"></div>
+    <div id="dashNotifsTab" style="display:none;"></div>
+  </div>
+</div>
+
+<!-- ── Revision Modal ────────────────────────────────────────────────────────── -->
+<div class="modal-overlay" id="revisionModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 class="modal-title">🔄 Request Revision</h3>
+      <button class="modal-close" onclick="closeModal('revisionModal')">×</button>
+    </div>
+    <div class="order-ref" id="revisionOrderRef"></div>
+    <div class="field">
+      <label>Revision Reason <span class="req">*</span></label>
+      <textarea id="revisionReason" rows="3" placeholder="Describe what changes you need... (min 10 characters)" oninput="clearErr('revisionReason')"></textarea>
+      <div class="err-msg" id="e-revisionReason"></div>
+    </div>
+    <div class="modal-note">📧 Your revision request will be sent to Atiur at atik0721k@gmail.com</div>
+    <div style="display:flex;gap:10px;">
+      <button class="btn btn-ghost" style="flex:1;" onclick="closeModal('revisionModal')">Cancel</button>
+      <button class="btn btn-primary" style="flex:1;" onclick="submitRevision()">Submit Revision ✓</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ JAVASCRIPT ══════════════════════════════════════════════════════════════ -->
+<script>
+const ADMIN_GMAIL = "atik0721k@gmail.com";
+
+// ── State ────────────────────────────────────────────────────────────────────
+let notifications = [
+  { id: 1, msg: "Welcome to Neural Canvas! 🎉", read: false, time: "Just now" }
+];
+
+let orders = [
+  { id: "NC-001", service: "Graphic Design — Logo Design", status: "completed", date: "2026-05-20", amount: "₹999", revisionReason: null, revisionStatus: null },
+  { id: "NC-002", service: "Digital Marketing — Social Media Marketing", status: "inProgress", date: "2026-06-01", amount: "₹1999", revisionReason: null, revisionStatus: null }
+];
+
+let selectedOrderForRevision = null;
+let currentDashTab = "orders";
+
+// ── Notification helpers ──────────────────────────────────────────────────────
+function addNotification(msg) {
+  notifications.unshift({ id: Date.now(), msg, read: false, time: "Just now" });
+  renderBellBadge();
+}
+
+function renderBellBadge() {
+  const unread = notifications.filter(n => !n.read).length;
+  const badge = document.getElementById('bellBadge');
+  if (unread > 0) {
+                                                                                                                                                          
+      badge.textContent = unread > 9 ? "9+" : unread;
+    badge.style.display = "flex";
+  } else {
+    badge.style.display = "none";
+  }
+}
+
+function renderNotifDropdown() {
+  const list = document.getElementById('notifList');
+  if (notifications.length === 0) {
+    list.innerHTML = '<div class="notif-empty">No notifications</div>';
+    return;
+  }
+  list.innerHTML = notifications.slice(0,6).map(n =>
+    `<div class="notif-item ${n.read ? '' : 'unread'}">
+       <p>${n.msg}</p><small>${n.time}</small>
+     </div>`
+  ).join('');
+}
+
+function toggleNotif() {
+  const dd = document.getElementById('notifDropdown');
+  const isOpen = dd.classList.contains('open');
+  if (!isOpen) {
+    notifications = notifications.map(n => ({...n, read: true}));
+    renderBellBadge();
+    renderNotifDropdown();
+    dd.classList.add('open');
+  } else {
+    dd.classList.remove('open');
+  }
+}
+
+function clearNotifications() {
+  notifications = [];
+  renderBellBadge();
+  renderNotifDropdown();
+}
+
+// Close notif on outside click
+document.addEventListener('mousedown', function(e) {
+  const wrap = document.getElementById('bellWrap');
+  if (!wrap.contains(e.target)) {
+    document.getElementById('notifDropdown').classList.remove('open');
+  }
+});
+
+// ── Modal helpers ─────────────────────────────────────────────────────────────
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+  document.body.style.overflow = '';
+}
+// Close on overlay click
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', function(e) {
+    if (e.target === overlay) closeModal(overlay.id);
+  });
+});
+
+// ── Order Modal ───────────────────────────────────────────────────────────────
+function openOrder(service) {
+  // prefill service if provided
+  const sel = document.getElementById('o-service');
+  if (service) {
+    for (let opt of sel.options) {
+      if (opt.value.toLowerCase().includes(service.toLowerCase())) {
+        sel.value = opt.value;
+        sel.classList.add('filled');
+        break;
+      }
+    }
+  }
+  openModal('orderModal');
+}
+
+function clearErr(id) {
+  const el = document.getElementById('e-' + id);
+  if (el) { el.textContent = ''; }
+  const inp = document.getElementById(id);
+  if (inp) inp.classList.remove('err');
+}
+
+function setErr(id, msg) {
+  const el = document.getElementById('e-' + id);
+  if (el) el.textContent = msg;
+  const inp = document.getElementById(id);
+  if (inp) inp.classList.add('err');
+}
+
+function submitOrder() {
+  const name = document.getElementById('o-name').value.trim();
+  const email = document.getElementById('o-email').value.trim();
+  const phone = document.getElementById('o-phone').value.trim();
+  const service = document.getElementById('o-service').value;
+  const message = document.getElementById('o-message').value.trim();
+  let valid = true;
+
+  if (!name) { setErr('o-name', 'Name required'); valid = false; }
+  if (!email.match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)) { setErr('o-email', 'Valid email required'); valid = false; }
+  if (phone.replace(/\D/g,'').length < 10) { setErr('o-phone', 'Min 10 digits'); valid = false; }
+  if (!service) { setErr('o-service', 'Select a service'); valid = false; }
+  if (message.length < 10) { setErr('o-message', 'Min 10 characters'); valid = false; }
+  if (!valid) return;
+
+  const btn = document.getElementById('orderSubmitBtn');
+  btn.disabled = true; btn.textContent = '⏳ Placing Order...';
+
+  setTimeout(() => {
+    const newOrder = {
+      id: 'NC-' + String(Date.now()).slice(-3),
+      service, status: 'pending',
+      date: new Date().toISOString().slice(0,10),
+      amount: '—', revisionReason: null, revisionStatus: null
+    };
+    orders.unshift(newOrder);
+    addNotification('✅ Order placed: ' + service);
+
+    sendGmailNotification(
+      `[Neural Canvas] New Order — ${service}`,
+      `New Order Received!\n\nName: ${name}\nEmail: ${email}\nPhone: ${phone}\nService: ${service}\n\nMessage:\n${message}\n\n---\nNeural Canvas`
+    );
+
+    btn.disabled = false; btn.textContent = '✅ Place Order & Notify Atiur';
+    closeModal('orderModal');
+    // Reset
+    ['o-name','o-email','o-phone','o-message'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('o-service').value = '';
+    document.getElementById('o-service').classList.remove('filled');
+
+    alert('✅ Order placed! Atiur will contact you for payment details.\n\nNotification sent to atik0721k@gmail.com');
+  }, 800);
+}
+
+// ── Appointment Modal ─────────────────────────────────────────────────────────
+function openAppointment() { openModal('apptModal'); }
+
+function submitAppt() {
+  const name = document.getElementById('a-name').value.trim();
+  const email = document.getElementById('a-email').value.trim();
+  const phone = document.getElementById('a-phone').value.trim();
+  const date = document.getElementById('a-date').value;
+  const time = document.getElementById('a-time').value;
+  const desc = document.getElementById('a-desc').value.trim();
+  const meetingType = document.querySelector('input[name="meetingType"]:checked').value;
+  let valid = true;
+
+  if (!name) { setErr('a-name', 'Name required'); valid = false; }
+  if (!email.match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)) { setErr('a-email', 'Valid email required'); valid = false; }
+  if (phone.replace(/\D/g,'').length < 10) { setErr('a-phone', 'Min 10 digits'); valid = false; }
+  if (!date) { setErr('a-date', 'Date required'); valid = false; }
+  if (!time) { setErr('a-time', 'Time required'); valid = false; }
+  if (desc.length < 10) { setErr('a-desc', 'Min 10 characters'); valid = false; }
+  if (!valid) return;
+
+  const btn = document.getElementById('apptSubmitBtn');
+  btn.disabled = true; btn.textContent = '⏳ Booking...';
+
+  setTimeout(() => {
+    addNotification(`📅 Consultation booked for ${date} at ${time}`);
+    sendGmailNotification(
+      `[Neural Canvas] Consultation Booking — ${name}`,
+      `New Consultation Booking!\n\nName: ${name}\nEmail: ${email}\nPhone: ${phone}\nDate: ${date}\nTime: ${time}\nMeeting: ${meetingType === 'video' ? 'Video Call' : 'Phone Call'}\n\nDescription:\n${desc}\n\n---\nNeural Canvas`
+    );
+    btn.disabled = false; btn.textContent = '📅 Book Consultation & Notify Atiur';
+    closeModal('apptModal');
+    ['a-name','a-email','a-phone','a-date','a-time','a-desc'].forEach(id => document.getElementById(id).value = '');
+    document.querySelector('input[name="meetingType"][value="video"]').checked = true;
+    alert('✅ Consultation booked! Atiur will confirm shortly.\n\nNotification sent to atik0721k@gmail.com');
+  }, 800);
+}
+
+// ── Dashboard ─────────────────────────────────────────────────────────────────
+function openDashboard() {
+  renderDashboard();
+  openModal('dashModal');
+}
+
+function switchDashTab(tab) {
+  currentDashTab = tab;
+  document.getElementById('tab-orders').classList.toggle('active', tab === 'orders');
+  document.getElementById('tab-notifications').classList.toggle('active', tab === 'notifications');
+  document.getElementById('dashOrdersTab').style.display = tab === 'orders' ? 'block' : 'none';
+  document.getElementById('dashNotifsTab').style.display = tab === 'notifications' ? 'block' : 'none';
+  renderDashboard();
+}
+
+function renderDashboard() {
+  // Update notifications tab label
+  const unread = notifications.filter(n => !n.read).length;
+  document.getElementById('tab-notifications').textContent = `🔔 Notifications${unread > 0 ? ' ('+unread+')' : ''}`;
+
+  // Orders tab
+  const ordersEl = document.getElementById('dashOrdersTab');
+  const steps = ["pending","inProgress","review","completed"];
+  const stepLabels = ["Pending","In Progress","Review","Done"];
+  const statusLabels = {pending:"Pending",inProgress:"In Progress",review:"Under Review",completed:"Completed",revision:"Revision"};
+
+  if (orders.length === 0) {
+    ordersEl.innerHTML = '<p style="color:var(--dim);text-align:center;padding:20px;">No orders yet. Place your first order!</p>';
+  } else {
+    ordersEl.innerHTML = orders.map(order => {
+      const currentIdx = steps.indexOf(order.status === 'revision' ? 'review' : order.status);
+      const trackerHtml = steps.map((s, si) => {
+        const isActive = si <= currentIdx;
+        const dotClass = isActive ? 'active' : 'inactive';
+        const lineHtml = si < 3 ? `<div class="t-line ${isActive && si < currentIdx ? 'active' : 'inactive'}"></div>` : '';
+        return `<div class="tracker-step">
+          <div class="t-step-inner">
+            <div class="t-dot ${dotClass}">${isActive ? '✓' : si+1}</div>
+            <div class="t-label ${dotClass}">${stepLabels[si]}</div>
+          </div>
+          ${lineHtml}
+        </div>`;
+      }).join('');
+
+      const revisionHtml = order.revisionReason ? `
+        <div class="revision-info">
+          <p class="revision-title">🔄 Revision Requested</p>
+          <p class="revision-reason">${order.revisionReason}</p>
+          <p class="revision-status">Status: ${order.revisionStatus}</p>
+        </div>` : '';
+
+      const canRevise = order.status !== 'revision' && order.status !== 'pending';
+      const actionsHtml = `
+        <div class="order-actions">
+          ${canRevise ? `<button class="btn btn-ghost" style="font-size:12px;padding:6px 12px;" onclick="openRevision('${order.id}')">🔄 Request Revision</button>` : ''}
+          <button class="btn btn-ghost" style="font-size:12px;padding:6px 12px;" onclick="contactOrder('${order.id}','${order.service.replace(/'/g,"\\'").replace(/"/g,"&quot;")}')">✉️ Contact Atiur</button>
+        </div>`;
+
+      return `<div class="order-card">
+        <div class="order-head">
+          <div><p class="order-id">#${order.id}</p><p class="order-svc">${order.service}</p></div>
+          <span class="status-badge s-${order.status}">${statusLabels[order.status] || 'Pending'}</span>
+        </div>
+        <div class="order-meta">
+          <span>📅 ${order.date}</span>
+          <span>💰 ${order.amount}</span>
+        </div>
+        <div class="tracker">${trackerHtml}</div>
+        ${revisionHtml}
+        ${actionsHtml}
+      </div>`;
+    }).join('') + `<button class="btn btn-primary btn-full" style="margin-top:8px;" onclick="closeModal('dashModal');openOrder('')">+ Place New Order</button>`;
+  }
+
+  // Notifications tab
+  const notifsEl = document.getElementById('dashNotifsTab');
+  if (notifications.length === 0) {
+    notifsEl.innerHTML = '<p style="color:var(--dim);text-align:center;padding:20px;">No notifications</p>';
+  } else {
+    notifsEl.innerHTML = `
+      <div class="dash-notif-head">
+        <span style="color:var(--muted);font-size:13px;">${notifications.length} notifications</span>
+        <button onclick="clearNotifications();renderDashboard();" style="background:none;border:none;color:var(--red);font-size:12px;cursor:pointer;">Clear all</button>
+      </div>
+      ${notifications.map(n => `
+        <div class="dash-notif-item ${n.read ? 'read' : 'unread'}">
+          <p>${n.msg}</p><small>${n.time}</small>
+        </div>`).join('')}`;
+  }
+}
+
+// ── Revision ──────────────────────────────────────────────────────────────────
+function openRevision(orderId) {
+  selectedOrderForRevision = orders.find(o => o.id === orderId);
+  if (!selectedOrderForRevision) return;
+  document.getElementById('revisionReason').value = '';
+  document.getElementById('e-revisionReason').textContent = '';
+  document.getElementById('revisionOrderRef').innerHTML = `
+    <p style="color:var(--muted);font-size:12px;">Order: <strong style="color:var(--text);">#${selectedOrderForRevision.id}</strong></p>
+    <p style="color:var(--muted);font-size:12px;">Service: <strong style="color:var(--text);">${selectedOrderForRevision.service}</strong></p>`;
+  closeModal('dashModal');
+  openModal('revisionModal');
+}
+
+function submitRevision() {
+  const reason = document.getElementById('revisionReason').value.trim();
+  if (reason.length < 10) {
+    setErr('revisionReason', 'Please describe the revision (min 10 characters)');
+    return;
+  }
+  orders = orders.map(o =>
+    o.id === selectedOrderForRevision.id
+      ? {...o, status:'revision', revisionReason: reason, revisionStatus:'Pending Review'}
+      : o
+  );
+  addNotification(`🔄 Revision requested for Order ${selectedOrderForRevision.id}`);
+  sendGmailNotification(
+    `[Neural Canvas] Revision Request — Order ${selectedOrderForRevision.id}`,
+    `Revision Request!\n\nOrder ID: ${selectedOrderForRevision.id}\nService: ${selectedOrderForRevision.service}\n\nReason:\n${reason}\n\n---\nNeural Canvas`
+  );
+  closeModal('revisionModal');
+  document.getElementById('revisionReason').value = '';
+  alert('✅ Revision request submitted!\n\nNotification sent to atik0721k@gmail.com');
+}
+
+function contactOrder(orderId, service) {
+  sendGmailNotification(
+    `Query about Order ${orderId}`,
+    `Hello Atiur,\n\nI have a query about my order:\nOrder ID: ${orderId}\nService: ${service}\n\nPlease get back to me.\n\nThank you.`
+  );
+}
+
+// ── Gmail notification ────────────────────────────────────────────────────────
+function sendGmailNotification(subject, body) {
+  const url = `https://mail.google.com/mail/?view=cm&to=${ADMIN_GMAIL}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  window.open(url, '_blank');
+}
+
+// ── FAQ Accordion ─────────────────────────────────────────────────────────────
+function toggleFaq(idx) {
+  const items = document.querySelectorAll('.faq-item');
+  items.forEach((item, i) => {
+    if (i === idx) {
+      item.classList.toggle('open');
+    } else {
+      item.classList.remove('open');
+    }
+  });
+}
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+renderBellBadge();
+renderNotifDropdown();
+</script>
+</body>
+</html>
